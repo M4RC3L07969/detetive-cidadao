@@ -4,12 +4,14 @@
   <ellipse cx="51" cy="37" rx="4" ry="6" fill="#f0c2a0" stroke="#13233a" stroke-width="3"/>
   <ellipse cx="32" cy="35" rx="19" ry="24" fill="#f0c2a0"/>
   <g clip-path="url(#rosto)">
-    <path d="M10 30 C11 9 53 9 54 30 C49 22 42 20.5 32 21 C22 20.5 15 22 10 30 Z" fill="#5b3f2c"/>
-    <path d="M22 47 C25 44 39 44 42 47 C44 51 44 54 42 57 C38 62 26 62 22 57 C20 54 20 51 22 47 Z" fill="#6e4d36"/>
+        <path d="M22 47 C25 44 39 44 42 47 C44 51 44 54 42 57 C38 62 26 62 22 57 C20 54 20 51 22 47 Z" fill="#6e4d36"/>
     <ellipse cx="32" cy="50.5" rx="6.5" ry="2.6" fill="#f0c2a0"/>
     <ellipse cx="32" cy="51" rx="4.6" ry="1.4" fill="#b0685c"/>
   </g>
   <ellipse cx="32" cy="35" rx="19" ry="24" fill="none" stroke="#13233a" stroke-width="4"/>
+  <path d="M11.5 34 C6 -1 58 -1 52.5 34 C49 25 43 22 32 22.5 C21 22 15 25 11.5 34 Z" fill="#5b3f2c"/>
+  <path d="M11.5 34 C6 -1 58 -1 52.5 34" fill="none" stroke="#13233a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 12 Q26 9 31 12.5 M33 12 Q38 8.5 43 12" fill="none" stroke="#4a3324" stroke-width="1.8" stroke-linecap="round"/>
   <path d="M18.5 30 Q23.5 26.8 28 28.6" fill="none" stroke="#3a2a1e" stroke-width="3.6" stroke-linecap="round"/>
   <path d="M45.5 30 Q40.5 26.8 36 28.6" fill="none" stroke="#3a2a1e" stroke-width="3.6" stroke-linecap="round"/>
   <g class="olhos">
