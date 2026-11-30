@@ -196,11 +196,9 @@
   #loading.done { @apply pointer-events-none opacity-0 }
   #loading .tit { @apply text-center font-display text-[clamp(26px,7vw,42px)] leading-[1.05] font-extrabold }
   #loading .tit small { @apply mb-1.5 block font-body text-xs font-semibold tracking-[.14em] text-ouro uppercase }
-  #ldbot { @apply relative size-[92px] animate-[ldjump_1s_ease-in-out_infinite] motion-reduce:animate-none }
-  #ldbot .hd { @apply absolute inset-0 rounded-[46%_46%_40%_40%] border-4 border-tinta bg-[#f7f9fc] shadow-[0_6px_0_rgba(0,0,0,.25)] }
-  #ldbot .vs { @apply absolute inset-x-[14%] top-[26%] flex h-[46%] items-center justify-center gap-3 rounded-[22px] bg-[#0e1626] }
-  #ldbot .vs i { @apply h-[18px] w-3.5 animate-[ldblink_3s_infinite] rounded-full bg-[#7fd3ff] shadow-[0_0_10px_#2fa8ff] motion-reduce:animate-none }
-  #ldbot .ph { @apply absolute top-[34%] h-[30%] w-3.5 rounded-md border-3 border-tinta bg-[#3d8bfd] }
+  #ldbot { @apply relative size-[104px] animate-[ldjump_1s_ease-in-out_infinite] drop-shadow-[0_6px_0_rgba(0,0,0,.25)] motion-reduce:animate-none }
+  #ldbot svg { @apply size-full }
+  #ldbot .olhos { @apply origin-[32px_35.5px] animate-[ldblink_3s_infinite] motion-reduce:animate-none }
   #ldbar { @apply h-[22px] w-[min(340px,80vw)] overflow-hidden rounded-xl border-3 border-papel bg-white/10 shadow-[3px_3px_0_#000] }
   #ldfill { @apply h-full w-0 animate-[ldstripe_.8s_linear_infinite] bg-[repeating-linear-gradient(-45deg,var(--color-ouro)_0_12px,#ffcf33_12px_24px)] bg-size-[34px_34px] transition-[width] duration-250 motion-reduce:animate-none }
   #ldtxt { @apply font-display font-extrabold tabular-nums }
