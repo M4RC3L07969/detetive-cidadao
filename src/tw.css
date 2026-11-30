@@ -1,0 +1,331 @@
+/* Visual do jogo inteiro em Tailwind v4: tema (cores, fontes), variantes de tela e os componentes do HUD.
+   Elementos criados no código (celular, provador) usam utilitários direto no HTML; os fixos do HUD têm
+   componentes aqui com @apply, porque são reaproveitados em vários lugares (cartões, botões, chips). */
+@import "tailwindcss";
+@source "./";
+@source "../index.html";
+
+/* variantes do jogo */
+@custom-variant baixo (@media (orientation: landscape) and (max-height: 500px));   /* celular deitado */
+@custom-variant cel (@media (max-width: 600px) and (orientation: portrait));      /* celular em pé */
+@custom-variant pc (@media (hover: hover) and (pointer: fine));                   /* mouse */
+@custom-variant canhoto (body.canhoto &);                                          /* controles invertidos */
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --color-tinta: #13233a;
+  --color-papel: #fffaf0;
+  --color-laranja: #ff6b35;
+  --color-ok: #1f9d55;
+  --color-ruim: #d64545;
+  --color-cinza: #5d6b7e;
+  --color-ouro: #f2b705;
+  --color-ceu: #9fd8f2;
+  --color-roxo: #8a4fd8;
+  --shadow-duro: 3px 3px 0 var(--color-tinta);
+  --shadow-duro-sm: 2px 2px 0 var(--color-tinta);
+  --shadow-duro-lg: 5px 5px 0 var(--color-tinta);
+}
+
+/* nomes antigos ainda usados em estilos inline do código (avisos coloridos) */
+:root { --ink: var(--color-tinta); --paper: var(--color-papel); --accent: var(--color-laranja); --ok: var(--color-ok); --bad: var(--color-ruim); --muted: var(--color-cinza); --gold: var(--color-ouro) }
+
+@keyframes subir { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes ldjump { 0%, 100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-14px) rotate(3deg) } }
+@keyframes ldblink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes ldstripe { to { background-position: 34px 0 } }
+@keyframes balanca { 0%, 100% { transform: translateX(-40%) rotate(-4deg) } 50% { transform: translateX(40%) rotate(4deg) } }
+@keyframes ondas { to { background-position: 60px 0 } }
+
+@utility anim-subir { animation: subir .28s cubic-bezier(.2, .8, .2, 1) }
+
+/* coluna de botões redondos (ajustes, celular, skate, gestos) */
+@utility botao-lado {
+  @apply grid size-[52px] place-items-center rounded-full border-2 border-tinta bg-[#fffdf6] text-[26px] shadow-[0_3px_0_var(--color-tinta)] active:translate-y-0.5 active:shadow-none
+    cel:size-[46px] cel:text-[22px] baixo:size-[42px] baixo:text-[19px];
+}
+
+@layer base {
+  html, body { @apply h-full overflow-hidden bg-ceu font-body text-tinta select-none; touch-action: none; -webkit-user-select: none }
+  [hidden]:not([hidden=until-found i]) { display: none !important }
+  button { @apply cursor-pointer }
+  .card ul:not(.lista-limpa) { @apply list-disc pl-[18px] }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- tela do jogo e HUD */
+  #c { @apply fixed inset-0 block size-full; touch-action: none; filter: saturate(1.22) contrast(1.04) }   /* cores mais vivas (pegada Wobbly Life) */
+  .hud {
+    @apply pointer-events-none fixed inset-x-0 top-0 flex flex-wrap items-start justify-between gap-1.5
+      pt-[calc(10px+env(safe-area-inset-top,0px))] pr-[max(12px,env(safe-area-inset-right,0px))] pb-2.5 pl-[max(12px,env(safe-area-inset-left,0px))]
+      cel:flex-nowrap cel:gap-1 cel:px-2
+      baixo:left-auto baixo:w-[min(470px,58vw)] baixo:flex-nowrap baixo:gap-1 baixo:pt-1.5 baixo:pl-0;
+  }
+  .chip {
+    @apply rounded-xl border-3 border-tinta bg-papel px-2.5 py-1 font-display text-[15px] font-extrabold tabular-nums shadow-duro
+      cel:min-w-0 cel:flex-1 cel:overflow-hidden cel:rounded-[9px] cel:border-2 cel:px-1 cel:py-0.5 cel:text-center cel:text-xs cel:whitespace-nowrap cel:shadow-duro-sm
+      baixo:min-w-0 baixo:flex-1 baixo:overflow-hidden baixo:rounded-lg baixo:border-2 baixo:px-1 baixo:py-0.5 baixo:text-center baixo:text-[11px] baixo:whitespace-nowrap baixo:shadow-duro-sm;
+  }
+  .chip small { @apply block font-body text-[10px] font-semibold tracking-wider text-cinza uppercase cel:text-[8px] cel:tracking-normal baixo:text-[7px] }
+  #place {
+    @apply pointer-events-none fixed top-[calc(70px+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 rounded-full bg-tinta px-3.5 py-1.5 font-display text-sm font-extrabold whitespace-nowrap text-papel
+      cel:top-[calc(54px+env(safe-area-inset-top,0px))] cel:right-2 cel:left-auto cel:max-w-[calc(100vw-120px)] cel:translate-x-0 cel:px-2.5 cel:py-1 cel:text-xs
+      baixo:top-2 baixo:left-[calc(100px+env(safe-area-inset-left,0px))] baixo:translate-x-0 baixo:px-2 baixo:py-0.5 baixo:text-[11px];
+  }
+  #hora {
+    @apply pointer-events-none fixed top-[calc(104px+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 rounded-full bg-tinta/80 px-3 py-1 text-[13px] font-bold text-white tabular-nums
+      cel:top-[calc(84px+env(safe-area-inset-top,0px))] cel:right-2 cel:left-auto cel:translate-x-0 cel:text-[11px]
+      baixo:top-[34px] baixo:left-[calc(100px+env(safe-area-inset-left,0px))] baixo:translate-x-0 baixo:px-2 baixo:py-0.5 baixo:text-[10px];
+  }
+  #toast { @apply pointer-events-none fixed top-2/5 left-1/2 z-40 max-w-[85vw] -translate-1/2 rounded-[14px] border-3 border-tinta px-[18px] py-3 text-center font-display text-xl font-extrabold text-white shadow-[4px_4px_0_var(--color-tinta)] }
+  #fade { @apply pointer-events-none fixed inset-0 z-50 bg-black opacity-0 transition-opacity duration-300 }
+  #dicamouse { @apply pointer-events-none fixed bottom-[calc(24px+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 rounded-full bg-tinta/85 px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap text-papel cel:hidden baixo:hidden }
+  #renascer { @apply pointer-events-none fixed top-2/5 left-1/2 z-[35] -translate-1/2 rounded-2xl bg-tinta/90 px-7 py-4 font-display text-[28px] font-extrabold text-white }
+  #balao {
+    @apply pointer-events-none fixed bottom-[calc(24px+env(safe-area-inset-bottom,0px))] left-1/2 z-30 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 rounded-2xl border-3 border-tinta bg-papel px-4 py-3 shadow-duro
+      cel:bottom-[calc(240px+env(safe-area-inset-bottom,0px))] baixo:bottom-auto baixo:top-24;
+  }
+  #balao b { @apply block font-display text-sm text-laranja }
+  #balao p { @apply mt-0.5 text-[15px] leading-snug }
+  #minimapa {
+    @apply fixed top-[calc(70px+env(safe-area-inset-top,0px))] left-[max(12px,env(safe-area-inset-left,0px))] z-[5] cursor-pointer rounded-full bg-[#5aa6d6] shadow-duro transition-[width,height] duration-200
+      cel:top-[calc(52px+env(safe-area-inset-top,0px))] cel:size-[92px]!
+      baixo:top-[calc(6px+env(safe-area-inset-top,0px))] baixo:left-2 baixo:size-[84px]! canhoto:baixo:right-2 canhoto:baixo:left-auto;
+  }
+
+
+  /* ---------------------------------------------------------------- painel da direita: missão + desafios empilhados */
+  #ladoDireito {
+    @apply fixed top-[calc(110px+env(safe-area-inset-top,0px))] right-[max(12px,env(safe-area-inset-right,0px))] z-[6] flex w-[min(240px,52vw)] flex-col gap-2
+      min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-1 pb-1 -mr-1
+      cel:top-[calc(112px+env(safe-area-inset-top,0px))] cel:right-2 cel:w-[calc(100vw-124px)]
+      baixo:top-12 baixo:right-[62px] baixo:w-[min(230px,30vw)];
+  }
+  /* painel recolhido pra lateral: desliza pra fora da tela; sobra a aba 🎯 na borda */
+  #ladoDireito { @apply transition-transform duration-300 ease-out }
+  #ladoDireito.na-lateral { @apply pointer-events-none translate-x-[calc(100%+24px)] }
+  #guardarPainel { @apply -mb-1 self-end rounded-full bg-tinta/70 px-2.5 py-0.5 text-sm font-extrabold text-white ring-1 ring-white/15 backdrop-blur hover:bg-tinta }
+  #abaPainel {
+    @apply fixed top-[calc(112px+env(safe-area-inset-top,0px))] right-0 z-[6] flex items-center gap-1 rounded-l-2xl bg-tinta/85 py-2 pr-1.5 pl-2.5 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-md
+      baixo:top-12;
+  }
+  #abaPainel span { @apply text-lg }
+  #abaPainel b { @apply text-sm text-white/70 }
+  #quest, #desafios, #diarias { @apply flex cursor-pointer flex-col gap-1.5 rounded-2xl bg-tinta/80 px-3 py-2.5 text-white shadow-lg shadow-black/25 ring-1 ring-white/15 backdrop-blur-md select-none baixo:px-2 baixo:py-1.5 }
+  #quest .qtopo, #desafios .dtit, #diarias .dtit { @apply flex items-center gap-1.5 }
+  #quest .qtopo small, #desafios .dtit small, #diarias .dtit small { @apply flex-1 text-[10px] font-bold tracking-[.12em] text-ouro uppercase }
+  .qicone { @apply grid size-5 place-items-center rounded-md bg-white/15 text-[11px] }
+  #questSeta, #desafios .dtit > span:last-child, #diarias .dtit > span:last-child { @apply text-xs text-white/60 }
+  #qtext { @apply text-[13px] leading-snug font-semibold cel:text-xs baixo:text-[11px] }
+  .qnivel { @apply flex items-center justify-between gap-2 }
+  #lvl { @apply text-[10px] font-bold text-white/70 }
+  #titulo { @apply truncate rounded-full bg-ouro/20 px-1.5 text-[10px] font-bold text-ouro }
+  #xpbar { @apply h-1.5 overflow-hidden rounded-full bg-white/15 }
+  #xpfill { @apply block h-full w-0 rounded-full bg-linear-to-r from-ouro to-laranja transition-[width] duration-400 }
+  #quest.recolhida > :not(.qtopo) { @apply hidden }
+  #quest.recolhida, #desafios.fechado, #diarias.fechado { @apply py-1.5 }
+  #desafios .dtit b, #diarias .dtit b { @apply text-[11px] text-white/80 tabular-nums }
+  .dbarra { @apply h-1 overflow-hidden rounded-full bg-white/15 }
+  .dbarra i { @apply block h-full rounded-full bg-ok }
+  #desafios ul, #diarias ul { @apply flex min-h-0 flex-col gap-1 overflow-y-auto }
+  #desafios li, #diarias li { @apply grid grid-cols-[16px_1fr_auto] items-center gap-x-1.5 text-[11.5px] leading-tight text-white/90 }
+  #desafios li em, #diarias li em { @apply col-start-2 text-[10px] font-semibold text-white/55 not-italic }
+  #desafios li b, #diarias li b { @apply col-start-3 row-start-1 rounded-full bg-white/10 px-1.5 text-[10px] text-ouro }
+  .dmarca { @apply grid size-4 place-items-center rounded-full ring-1 ring-white/40 text-[10px] font-extrabold }
+  #desafios li.ok, #diarias li.ok { @apply text-white/45 line-through }
+  #desafios li.ok .dmarca, #diarias li.ok .dmarca { @apply bg-ok ring-ok }
+  /* cada cartão fica inteiro (com borda e cantos); se não couber, a coluna inteira rola */
+  #ladoDireito > * { @apply shrink-0 }
+  #ladoDireito { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent }
+  #verMissoes { @apply cursor-pointer self-end rounded-full bg-tinta/80 px-3 py-1 text-[11px] font-bold text-white ring-1 ring-white/15 backdrop-blur hover:bg-tinta }
+  #diarias li.drodape { @apply block text-[10px] font-semibold text-ouro/90 }
+  /* celular em pé e deitado: desafios só o título (toque pra abrir) */
+  #desafios:not(.aberto) ul { @apply cel:hidden baixo:hidden }
+
+  /* coluna de botões: empilhados de baixo pra cima, nunca um em cima do outro */
+  #dock {
+    @apply fixed right-4 bottom-[110px] z-20 flex flex-col gap-2.5
+      cel:right-3 cel:bottom-[calc(206px+env(safe-area-inset-bottom,0px))] cel:gap-2
+      baixo:right-2.5 baixo:bottom-3 baixo:gap-1.5
+      canhoto:right-auto canhoto:left-3;
+  }
+  #dock > button { @apply botao-lado }
+  #dock > button[hidden] { @apply hidden }
+
+  /* ---------------------------------------------------------------- controles de toque */
+  #joy {
+    @apply fixed bottom-[calc(28px+env(safe-area-inset-bottom,0px))] left-[max(24px,calc(env(safe-area-inset-left,0px)+16px))] size-[130px] rounded-full border-3 border-tinta/40 bg-tinta/18 pc:hidden!
+      cel:bottom-[calc(20px+env(safe-area-inset-bottom,0px))] cel:left-3
+      baixo:bottom-3 baixo:left-4 baixo:size-[110px]
+      canhoto:right-[max(12px,calc(env(safe-area-inset-right,0px)+12px))] canhoto:left-auto;
+    touch-action: none;
+  }
+  #knob { @apply absolute top-10 left-10 size-[50px] rounded-full border-3 border-tinta bg-papel baixo:top-8 baixo:left-8 baixo:size-[46px] }
+  .rbtns {
+    @apply fixed right-[max(24px,calc(env(safe-area-inset-right,0px)+16px))] bottom-[calc(126px+env(safe-area-inset-bottom,0px))] flex gap-2.5 pc:hidden!
+      cel:grid cel:grid-cols-[repeat(2,52px)] cel:gap-2 cel:right-3 cel:bottom-[calc(76px+env(safe-area-inset-bottom,0px))]
+      baixo:grid baixo:grid-cols-[repeat(2,46px)] baixo:gap-1.5 baixo:right-[68px] baixo:bottom-3
+      canhoto:right-auto canhoto:left-3 canhoto:baixo:left-[68px];
+  }
+  .rb { @apply size-[52px] rounded-full border-3 border-tinta bg-papel text-[22px] font-extrabold text-tinta shadow-duro active:translate-0.5 active:shadow-[1px_1px_0_var(--color-tinta)] baixo:size-[46px] baixo:text-[19px]; touch-action: none }
+  #act {
+    @apply fixed right-[max(24px,calc(env(safe-area-inset-right,0px)+16px))] bottom-[calc(40px+env(safe-area-inset-bottom,0px))] z-10 rounded-2xl border-3 border-tinta bg-laranja px-[22px] py-4 font-display text-lg font-extrabold text-papel shadow-[4px_4px_0_var(--color-tinta)] active:translate-0.5 active:shadow-[1px_1px_0_var(--color-tinta)]
+      cel:right-3 cel:bottom-[calc(20px+env(safe-area-inset-bottom,0px))] cel:px-3.5 cel:py-2.5 cel:text-[15px]
+      baixo:right-[68px] baixo:bottom-28 baixo:px-3 baixo:py-2 baixo:text-sm
+      canhoto:right-auto canhoto:left-3 canhoto:baixo:left-[68px];
+  }
+
+  /* ---------------------------------------------------------------- gestos e multiplayer */
+  #gestos { @apply fixed top-1/2 left-1/2 z-30 size-0 }
+  #gestos button { @apply absolute top-0 left-0 flex h-[66px] w-[84px] translate-x-[calc(-50%+var(--x))] translate-y-[calc(-50%+var(--y))] flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-tinta bg-[#fffdf6] text-tinta shadow-[0_3px_0_var(--color-tinta)] hover:bg-[#ffe08a] focus-visible:bg-[#ffe08a] }
+  #gestos b { @apply text-[26px] leading-none }
+  #gestos span { @apply text-[11px] font-semibold }
+  #gestos button.trancado { @apply opacity-45 }
+  #gestos button.trancado span::after { content: ' 🔒' }
+  #gestos .centro { @apply absolute -translate-1/2 font-display text-sm font-extrabold text-white [text-shadow:0_1px_3px_#000] }
+  #online { @apply fixed top-21 left-1/2 z-40 max-h-[70vh] max-w-[calc(100vw-32px)] min-w-[300px] -translate-x-1/2 overflow-auto rounded-2xl bg-tinta/92 px-[18px] py-3.5 text-sm text-white }
+  #online h3 { @apply mb-2 font-display text-base font-extrabold }
+  #online li { @apply grid grid-cols-[14px_1fr_auto] items-center gap-2.5 border-t border-white/12 py-1.5 }
+  #online i { @apply size-3 rounded-full }
+  #online span { @apply text-xs opacity-70 }
+  #online small { @apply mt-2 block opacity-60 }
+
+  /* ---------------------------------------------------------------- tela de carregamento */
+  #loading { @apply fixed inset-0 z-50 flex flex-col items-center justify-center gap-[18px] bg-[radial-gradient(circle_at_50%_35%,#2a4a78_0%,#13233a_70%)] p-6 text-papel transition-opacity duration-600 }
+  #loading.done { @apply pointer-events-none opacity-0 }
+  #loading .tit { @apply text-center font-display text-[clamp(26px,7vw,42px)] leading-[1.05] font-extrabold }
+  #loading .tit small { @apply mb-1.5 block font-body text-xs font-semibold tracking-[.14em] text-ouro uppercase }
+  #ldbot { @apply relative size-[92px] animate-[ldjump_1s_ease-in-out_infinite] motion-reduce:animate-none }
+  #ldbot .hd { @apply absolute inset-0 rounded-[46%_46%_40%_40%] border-4 border-tinta bg-[#f7f9fc] shadow-[0_6px_0_rgba(0,0,0,.25)] }
+  #ldbot .vs { @apply absolute inset-x-[14%] top-[26%] flex h-[46%] items-center justify-center gap-3 rounded-[22px] bg-[#0e1626] }
+  #ldbot .vs i { @apply h-[18px] w-3.5 animate-[ldblink_3s_infinite] rounded-full bg-[#7fd3ff] shadow-[0_0_10px_#2fa8ff] motion-reduce:animate-none }
+  #ldbot .ph { @apply absolute top-[34%] h-[30%] w-3.5 rounded-md border-3 border-tinta bg-[#3d8bfd] }
+  #ldbar { @apply h-[22px] w-[min(340px,80vw)] overflow-hidden rounded-xl border-3 border-papel bg-white/10 shadow-[3px_3px_0_#000] }
+  #ldfill { @apply h-full w-0 animate-[ldstripe_.8s_linear_infinite] bg-[repeating-linear-gradient(-45deg,var(--color-ouro)_0_12px,#ffcf33_12px_24px)] bg-size-[34px_34px] transition-[width] duration-250 motion-reduce:animate-none }
+  #ldtxt { @apply font-display font-extrabold tabular-nums }
+  #ldtip { @apply min-h-[3em] max-w-[340px] text-center text-[13px] opacity-85 transition-opacity duration-300 }
+
+  /* ---------------------------------------------------------------- cartões (casos, início, fim) */
+  .overlay { @apply fixed inset-0 z-40 flex items-end justify-center bg-tinta/55 px-[max(16px,env(safe-area-inset-right,0px))] pb-[calc(16px+env(safe-area-inset-bottom,0px))] baixo:p-2 }
+  #start { @apply items-center }
+  .card { @apply flex max-h-[85vh] w-full max-w-[460px] flex-col gap-3 overflow-auto rounded-[18px] border-3 border-tinta bg-papel p-[18px] shadow-duro-lg baixo:max-h-[92vh] baixo:gap-2 baixo:p-3 }
+  .card h2 { @apply font-display text-[22px] font-extrabold text-balance baixo:text-lg }
+  .card p { @apply text-[15px] leading-[1.45] baixo:text-[13px] baixo:leading-snug }
+  .card ul { @apply text-sm leading-normal baixo:text-[13px] }
+  .tag { @apply text-[11px] font-semibold tracking-[.08em] text-laranja uppercase }
+  .opts { @apply flex flex-col gap-2 }
+  .opt { @apply rounded-xl border-2 border-tinta bg-white px-3.5 py-3 text-left text-[15px] font-semibold text-tinta disabled:cursor-default }
+  .opt.right { @apply bg-ok text-white }
+  .opt.wrong { @apply bg-ruim text-white }
+  .go { @apply rounded-xl border-3 border-tinta bg-laranja p-3.5 font-display text-[17px] font-extrabold text-papel shadow-duro disabled:opacity-50 disabled:grayscale-[.6] baixo:p-2.5 baixo:text-[15px] }
+  .voltar { @apply rounded-xl border-2 border-tinta bg-transparent px-3.5 py-3 text-sm font-semibold text-tinta }
+  .art { @apply rounded-lg border-l-4 border-laranja bg-[#fff1e6] px-3 py-2.5 text-sm leading-snug }
+  .muted { @apply text-[13px] text-cinza }
+  .score { @apply grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-sm tabular-nums }
+  .score .tot { @apply border-t-2 border-tinta pt-1 font-display text-xl font-extrabold }
+  .medal { @apply text-center text-[44px] leading-none }
+  .rank { @apply flex flex-col gap-1 text-sm }
+  .rank h3 { @apply mb-0.5 font-display text-base }
+  .row { @apply grid grid-cols-[28px_1fr_auto] items-center gap-2 rounded-[10px] border-2 border-[#e6dccb] bg-white px-2.5 py-1.5 tabular-nums }
+  .row b { @apply font-display }
+  .row.me { @apply border-laranja bg-[#fff1e6] }
+  .row .n { @apply min-w-0 truncate }
+  .rabas { @apply mb-1 flex gap-1 }
+  .rabas button { @apply flex-1 rounded-lg border-2 border-[#d6cbb3] bg-white p-1.5 text-xs font-semibold aria-pressed:border-tinta aria-pressed:bg-tinta aria-pressed:text-white }
+  .chances { @apply text-sm }
+  .ganhos { @apply mt-2 font-bold text-[#8a6d00] }
+  /* cena de história */
+  .cena { @apply flex items-start gap-3 }
+  .retrato { @apply grid size-[58px] flex-none place-items-center rounded-full border-3 border-(--cor,var(--color-tinta)) bg-white text-[32px] shadow-duro-sm }
+  .cena .quem { @apply font-display text-base text-tinta }
+  .cena .fala { @apply mt-0.5 }
+  /* investigação */
+  .testemunhas { @apply flex flex-wrap gap-2 }
+  .testemunhas .opt { @apply flex-[1_1_130px] text-center }
+  .testemunha.ouvida { @apply border-ok bg-[#eef7f0] }
+  .caderninho { @apply rounded-xl border-2 border-dashed border-[#c9b98f] bg-[#fbf7ea] px-3 py-2.5 text-sm }
+  .caderninho ul { @apply mt-1.5 flex flex-col gap-1.5 }
+  li.chave { @apply rounded-md bg-[#fff3c4] px-1 py-0.5 }
+  li.chave em { @apply text-[11px] font-bold text-[#8a6d00] not-italic }
+  /* travessia de barca */
+  .travessia { @apply relative h-24 overflow-hidden rounded-xl bg-linear-to-b from-[#a8dcf5] to-[#2a7fb5] }
+  .travessia .barco { @apply absolute top-6 left-1/2 animate-[balanca_2.4s_ease-in-out_infinite] text-5xl }
+  .travessia .onda { @apply absolute inset-x-0 bottom-0 h-6 animate-[ondas_1s_linear_infinite] bg-[repeating-linear-gradient(90deg,#ffffff55_0_30px,transparent_30px_60px)] }
+}
+
+/* ---------------------------------------------------------------- avisos pequenos (perto da missão) */
+#feed { position: fixed; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; max-width: min(280px, 70vw) }
+#feed .nota {
+  border-radius: 12px; padding: 6px 11px; font: 700 12.5px/1.25 var(--font-body); color: #fff;
+  background: color-mix(in srgb, var(--cor, var(--color-ok)) 90%, transparent);
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / .45); outline: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px);
+  animation: notaEntra .25s cubic-bezier(.2, .8, .2, 1);
+}
+#feed .nota.saindo { opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s }
+@keyframes notaEntra { from { opacity: 0; transform: translateX(16px) scale(.96) } to { opacity: 1; transform: none } }
+
+/* ---------------------------------------------------------------- Missões no celular: painel com abas (ideia do Pip-Boy, nas cores do jogo) */
+.pipboy { --pip: var(--color-ouro); --pip-escuro: rgb(255 255 255 / .14); background: linear-gradient(180deg, #1b3150 0%, var(--color-tinta) 55%, #0c1726 100%); color: var(--color-papel); font-family: var(--font-body) }
+.pip-abas { display: flex; gap: 4px; padding: 10px 10px 0; border-bottom: 2px solid var(--pip) }
+.pip-abas button { flex: 1; cursor: pointer; padding: 7px 2px; font: 800 12px var(--font-display); text-transform: uppercase; letter-spacing: .04em; color: rgb(255 250 240 / .55); border-radius: 10px 10px 0 0 }
+.pip-abas button:hover { color: var(--color-papel) }
+.pip-abas button[aria-pressed="true"] { color: var(--color-tinta); background: var(--pip) }
+.pip-lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .25) transparent }
+.pip-cab { font: 800 11px var(--font-display); text-transform: uppercase; letter-spacing: .1em; color: var(--pip); margin-bottom: 2px }
+.pip-linha { display: grid; grid-template-columns: 16px 1fr auto; column-gap: 8px; align-items: start; padding: 9px 10px; font-size: 13px; font-weight: 600; line-height: 1.3; border-radius: 12px; background: rgb(255 255 255 / .07); outline: 1px solid rgb(255 255 255 / .08) }
+.pip-linha.atual { background: var(--color-laranja); color: #fff; outline: 0; box-shadow: 0 6px 14px -6px rgb(255 107 53 / .6) }
+.pip-linha.ok { opacity: .55; background: transparent }
+.pip-linha.ok .pip-txt { text-decoration: line-through }
+.pip-linha.ok .pip-marca { color: var(--color-ok); opacity: 1 }
+.pip-marca { font-size: 12px; color: var(--pip) }
+.pip-linha.atual .pip-marca { color: #fff; animation: pipPisca 1s steps(1) infinite }
+@keyframes pipPisca { 50% { opacity: 0 } }
+.pip-premio { font-size: 11px; font-weight: 800; white-space: nowrap; color: var(--pip); background: rgb(255 255 255 / .1); border-radius: 999px; padding: 1px 7px }
+.pip-linha.atual .pip-premio { color: #fff; background: rgb(255 255 255 / .22) }
+.pip-prog { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; font-weight: 600; opacity: .8 }
+.pip-barra { flex: 1; max-width: 120px; height: 6px; border-radius: 999px; background: rgb(255 255 255 / .15); overflow: hidden; display: block }
+.pip-barra > i { display: block; height: 100%; border-radius: 999px; background: var(--color-ok) }
+.pip-nota, .pip-vazio { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--pip) }
+.pip-rodape { display: flex; gap: 12px; align-items: center; padding: 9px 12px 30px; border-top: 1px solid rgb(255 255 255 / .14); font-size: 12px; font-weight: 800; background: rgb(0 0 0 / .18) }
+.pip-rodape > span:last-child { margin-left: auto; min-width: 0; color: var(--pip) }
+.pipboy > div:nth-child(2) { color: var(--color-papel) }
+
+/* tutorial (src/tutorial.ts) */
+.tutorial { position: fixed; z-index: 45; pointer-events: none; }
+.tutorial.tut-historia { inset: 0; display: grid; place-items: center; background: rgb(10 20 35 / .6); padding: 16px; pointer-events: auto; }
+.tutorial.tut-passo { left: 50%; top: 84px; transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); }
+.tutorial .tut-card { pointer-events: auto; background: #fffdf7; color: #13233a; border-radius: 22px; padding: 16px 18px; box-shadow: 0 12px 40px rgb(0 0 0 / .3); font: 400 14px/1.45 Inter, sans-serif; transition: background .3s, transform .3s; }
+.tutorial.tut-historia .tut-card { max-width: 440px; text-align: center; padding: 24px; }
+.tutorial .tut-emoji { font-size: 52px; line-height: 1; margin-bottom: 8px; }
+.tutorial h3 { font: 800 18px/1.25 'Bricolage Grotesque', Inter, sans-serif; margin: 2px 0 6px; }
+.tutorial small { color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+.tutorial .tut-botoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.tutorial .tut-historia .tut-botoes, .tutorial.tut-historia .tut-botoes { justify-content: space-between; }
+.tutorial button { border-radius: 14px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+.tutorial .tut-ok { background: #13233a; color: #fff; }
+.tutorial .tut-pular { color: #64748b; }
+.tutorial .tut-pontos { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+.tutorial .tut-pontos i { width: 8px; height: 8px; border-radius: 99px; background: #cbd5e1; }
+.tutorial .tut-pontos i.on { background: #f2b705; width: 20px; }
+.tutorial .tut-feito { background: #dcfce7; transform: scale(1.03); }
+
+/* mapa completo (M) e GPS (src/gps.ts) */
+#mapaGrande { position: fixed; inset: 0; z-index: 48; background: rgb(10 20 35 / .65); display: grid; place-items: center; padding: 12px; }
+#mapaGrande[hidden] { display: none; }
+#mapaGrande .mg-caixa { width: min(1100px, 100%); height: min(760px, 100%); background: #fffdf7; border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 50px rgb(0 0 0 / .4); font: 400 14px Inter, sans-serif; color: #13233a; }
+#mapaGrande .mg-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+#mapaGrande .mg-topo b { font: 800 17px 'Bricolage Grotesque', Inter, sans-serif; }
+#mapaGrande .mg-dica { flex: 1; color: #64748b; font-size: 12px; min-width: 160px; }
+#mapaGrande .mg-topo button { border-radius: 12px; padding: 6px 10px; font-weight: 700; background: #f1f5f9; cursor: pointer; }
+#mapaGrande .mg-corpo { flex: 1; display: flex; min-height: 0; }
+#mapaGrande canvas { flex: 1; min-width: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+#mapaGrande .mg-lista { width: 250px; overflow: auto; border-left: 1px solid #e2e8f0; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+#mapaGrande .mg-cat { text-align: left; font-weight: 800; padding: 6px 8px; border-radius: 10px; background: #13233a; color: #fff; margin-top: 6px; cursor: pointer; }
+#mapaGrande .mg-cat.off { background: #94a3b8; }
+#mapaGrande .mg-item { text-align: left; padding: 5px 8px; border-radius: 10px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
+#mapaGrande .mg-item:hover { background: #e0ecff; }
+#mapaGrande .mg-item small { margin-left: auto; color: #64748b; }
+@media (max-width: 700px) { #mapaGrande .mg-corpo { flex-direction: column; } #mapaGrande .mg-lista { width: auto; height: 34%; border-left: 0; border-top: 1px solid #e2e8f0; } }
+#gpsHud { position: fixed; left: 50%; top: 104px; transform: translateX(-50%); z-index: 14; background: #3d8bfd; color: #fff; padding: 6px 14px; border-radius: 14px; font: 800 14px Inter, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
+#gpsHud[hidden] { display: none; }

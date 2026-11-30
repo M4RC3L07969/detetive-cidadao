@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Jogo educativo: investigue direitos desrespeitados no Centro do Rio com o Marvin.">
+<meta name="theme-color" content="#13233a">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>Detetive Cidadão</title>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading" role="status" aria-live="polite">
+  <div id="ldbot"><span class="ph" style="left:-12px"></span><span class="ph" style="right:-12px"></span><div class="hd"><div class="vs"><i></i><i></i></div></div></div>
+  <div class="tit"><small>Centro do Rio</small>Detetive Cidadão</div>
+  <div id="ldbar"><div id="ldfill"></div></div>
+  <div id="ldtxt">Preparando a Praça XV… 0%</div>
+  <div id="ldtip"></div>
+</div>
+
+<div class="hud">
+  <div class="chip"><small>Vidas</small><span id="lives">❤❤❤</span></div>
+  <div class="chip"><small>Casos</small><span id="cases">0</span></div>
+  <div class="chip"><small>Páginas</small><span id="pages">0</span></div>
+  <div class="chip"><small>XP</small><span id="pts">0</span></div>
+  <div class="chip"><small>Dinheiro</small><span id="coins">0</span></div>
+  <div class="chip"><small>Tempo</small><span id="clock">0:00</span></div>
+</div>
+<div id="place">Praça XV</div>
+<div id="hora" hidden>☀️ 09:00</div>
+<aside id="ladoDireito">
+  <div id="quest" role="button" tabindex="0" title="Toque para recolher ou abrir">
+    <div class="qtopo"><span class="qicone" aria-hidden="true">🎯</span><small>Missão</small><span id="questSeta" aria-hidden="true">▴</span></div>
+    <span id="qtext"></span>
+    <div class="qnivel"><small id="lvl"></small><small id="titulo" hidden></small></div>
+    <div id="xpbar"><i id="xpfill"></i></div>
+  </div>
+</aside>
+<div id="dock" aria-label="Ações"></div>
+<div id="toast" hidden></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="rbtns"><button class="rb" id="rl" aria-label="Girar câmera para a esquerda">⟲</button><button class="rb" id="rr" aria-label="Girar câmera para a direita">⟳</button><button class="rb" id="bcrouch" aria-label="Abaixar (segure)">⤓</button><button class="rb" id="bjump" aria-label="Pular">⤒</button></div>
+<div id="dicamouse" hidden>🖱️ Clique para controlar a câmera com o mouse · Esc solta</div>
+<button id="act" hidden>🔍 Investigar</button>
+<div id="fade"></div>
+
+<div id="start" class="fixed inset-0 z-40 flex flex-col overflow-y-auto overflow-x-hidden bg-[#0d1830] text-white baixo:flex-row baixo:overflow-hidden lg:flex-row">
+  <!-- fundo: céu do Rio ao entardecer, com luzes desfocadas -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-32 size-[520px] rounded-full bg-[#ff6b35]/35 blur-[110px]"></div>
+    <div class="absolute top-1/3 -right-40 size-[560px] rounded-full bg-[#8a4fd8]/40 blur-[120px]"></div>
+    <div class="absolute -bottom-48 left-1/4 size-[520px] rounded-full bg-[#1d8fe0]/40 blur-[120px]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.08)_1px,transparent_1px)] bg-size-[22px_22px]"></div>
+  </div>
+
+  <!-- barra de cima: marca e quem está jogando -->
+  <header class="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-[calc(10px+env(safe-area-inset-top,0px))] pb-2">
+    <span class="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[.16em] text-ouro uppercase ring-1 ring-white/15 backdrop-blur">Centro do Rio</span>
+    <div id="usuarioChip" class="flex items-center gap-2 rounded-full bg-white/10 py-1 pr-1 pl-1 ring-1 ring-white/15 backdrop-blur">
+      <span id="usuarioAvatar" class="grid size-8 place-items-center rounded-full bg-gradient-to-br from-laranja to-roxo text-sm font-extrabold"></span>
+      <span id="usuarioNome" class="max-w-[38vw] truncate text-sm font-semibold"></span>
+      <button type="button" id="sair" class="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold hover:bg-white/25">Sair</button>
+    </div>
+  </header>
+
+  <!-- Marvin em 3D (com o que está vestindo) num pódio iluminado -->
+  <section class="relative z-[1] flex shrink-0 flex-col items-center px-4 pt-[calc(56px+env(safe-area-inset-top,0px))] baixo:w-1/2 baixo:justify-center baixo:pt-10 lg:w-1/2 lg:justify-center">
+    <h1 class="text-center font-display text-[clamp(34px,10vw,72px)] leading-[.95] font-extrabold tracking-tight baixo:text-4xl">
+      <span class="bg-gradient-to-r from-white via-[#ffe2b0] to-ouro bg-clip-text text-transparent">Detetive</span><br><span class="bg-gradient-to-r from-ouro via-laranja to-[#ff5c8a] bg-clip-text text-transparent">Cidadão</span>
+    </h1>
+    <p class="mt-2 text-center text-sm text-white/70">Investigue direitos no Centro do Rio com o Marvin</p>
+    <div class="relative mt-1 w-full max-w-[420px]">
+      <div aria-hidden="true" class="absolute inset-x-[18%] bottom-[6%] h-[18%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,190,110,.55),transparent)] blur-md"></div>
+      <div id="marvinMenu" class="relative h-[min(34dvh,300px)] w-full baixo:h-[58dvh] lg:h-[50vh]" aria-label="Seu Marvin em 3D"></div>
+    </div>
+    <div id="saldosMenu" class="-mt-2 flex gap-2 text-sm font-bold">
+      <span class="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur">R$ <span id="menuMoedas">0</span></span>
+      <span class="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur">🧠 <span id="menuSaber">0</span></span>
+    </div>
+  </section>
+
+  <section class="relative z-[1] mx-auto flex w-full max-w-[460px] flex-col justify-center px-4 pt-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] baixo:h-full baixo:w-1/2 baixo:overflow-y-auto baixo:py-12 lg:w-1/2">
+    <!-- menu: apelido, modo e botões -->
+    <div id="telaMenu" class="flex flex-col gap-3 baixo:gap-2">
+      <div class="flex flex-col gap-1.5 rounded-[24px] bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-xl">
+        <label class="px-1 text-[11px] font-semibold tracking-wide text-white/60 uppercase" for="nick">Apelido no jogo</label>
+        <input id="nick" maxlength="16" placeholder="Ex.: Detetive Ana" autocomplete="off" class="rounded-2xl bg-white/95 px-4 py-3 text-base font-semibold text-tinta outline-none ring-2 ring-transparent focus:ring-ouro">
+        <div id="modoSala" role="radiogroup" aria-label="Como jogar" class="grid grid-cols-3 gap-1 rounded-2xl bg-black/20 p-1">
+          <button type="button" data-modo="solo" aria-checked="true" class="rounded-xl px-1 py-2 text-xs font-bold text-white/75 transition aria-checked:bg-white aria-checked:text-tinta aria-checked:shadow">🕵️ Sozinho</button>
+          <button type="button" data-modo="criar" aria-checked="false" class="rounded-xl px-1 py-2 text-xs font-bold text-white/75 transition aria-checked:bg-white aria-checked:text-tinta aria-checked:shadow">➕ Criar sala</button>
+          <button type="button" data-modo="entrar" aria-checked="false" class="rounded-xl px-1 py-2 text-xs font-bold text-white/75 transition aria-checked:bg-white aria-checked:text-tinta aria-checked:shadow">🔑 Entrar</button>
+        </div>
+        <div id="infoSala" hidden class="text-center text-sm">
+          <p id="salaCriada" hidden>Código: <b id="codigoSala" class="font-display text-xl tracking-[3px]"></b> <button type="button" id="copiarSala" class="ml-1 rounded-lg bg-white/20 px-2 py-1 text-xs font-semibold">Copiar link</button></p>
+          <input id="campoSala" hidden maxlength="6" placeholder="Código (ex.: K7QX)" autocomplete="off" autocapitalize="characters" class="w-full rounded-2xl bg-white px-4 py-2.5 text-center text-lg font-bold tracking-[3px] text-tinta uppercase">
+        </div>
+      </div>
+      <button id="play" class="group relative overflow-hidden rounded-[22px] bg-gradient-to-r from-laranja via-[#ff7a45] to-[#ff5c8a] py-4 font-display text-2xl font-extrabold shadow-xl shadow-laranja/35 transition active:scale-[.98] disabled:opacity-60 baixo:py-3 baixo:text-xl">
+        <span class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition duration-700 group-hover:translate-x-full"></span><span id="rotuloJogar">▶ Jogar</span>
+      </button>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="menuPersonalizar" class="col-span-3 flex items-center justify-center gap-2 rounded-[20px] bg-white py-3 font-display text-lg font-extrabold text-tinta shadow-lg active:scale-[.98] baixo:py-2">👕 Personalizar Marvin</button>
+        <button type="button" id="menuLoja" class="flex flex-col items-center gap-0.5 rounded-[20px] bg-white/10 py-3 text-xs font-bold ring-1 ring-white/15 backdrop-blur hover:bg-white/20 baixo:py-2"><span class="text-2xl">🛍️</span>Loja</button>
+        <button type="button" id="menuRanking" class="flex flex-col items-center gap-0.5 rounded-[20px] bg-white/10 py-3 text-xs font-bold ring-1 ring-white/15 backdrop-blur hover:bg-white/20 baixo:py-2"><span class="text-2xl">🏆</span>Ranking</button>
+        <button type="button" id="menuAjustes" class="flex flex-col items-center gap-0.5 rounded-[20px] bg-white/10 py-3 text-xs font-bold ring-1 ring-white/15 backdrop-blur hover:bg-white/20 baixo:py-2"><span class="text-2xl">⚙️</span>Ajustes</button>
+        <button type="button" id="menuComo" class="col-span-3 rounded-[20px] py-2 text-sm font-semibold text-white/70 hover:text-white">❓ Como jogar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- painéis que sobem por cima do menu -->
+  <div id="painelRanking" hidden class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center">
+    <div class="rank anim-subir flex max-h-[85dvh] w-full max-w-[440px] flex-col gap-2 overflow-auto rounded-3xl bg-papel p-4 text-tinta">
+      <div class="flex items-center"><h3 class="flex-1 font-display text-xl font-extrabold">🏆 Top 10 dos FIAs</h3><button type="button" data-fechar class="grid size-9 place-items-center rounded-full bg-slate-200 font-bold">✕</button></div>
+      <p class="text-xs text-cinza">Acerte de primeira para fazer combo, termine rápido e não perca vidas.</p>
+      <div class="rlist"><span class="muted">Carregando ranking…</span></div>
+    </div>
+  </div>
+  <div id="painelComo" hidden class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center">
+    <div class="anim-subir flex max-h-[85dvh] w-full max-w-[460px] flex-col gap-3 overflow-auto rounded-3xl bg-papel p-5 text-tinta">
+      <div class="flex items-center"><h3 class="flex-1 font-display text-xl font-extrabold">❓ Como jogar</h3><button type="button" data-fechar class="grid size-9 place-items-center rounded-full bg-slate-200 font-bold">✕</button></div>
+      <p class="rounded-2xl bg-amber-50 p-3 text-sm leading-snug ring-1 ring-amber-200"><b>🎯 Objetivo:</b> você é o Marvin, detetive cidadão da Central do Cidadão. Ache as pessoas com um <b>direito desrespeitado</b>, junte as pistas e aponte <b>qual direito</b> foi violado e <b>quem resolve</b>. Resolva os casos dos capítulos sem perder as 3 vidas.</p>
+      <p class="text-sm font-bold">Passo a passo de um caso</p>
+      <ol class="flex list-decimal flex-col gap-1 pl-5 text-sm leading-snug">
+        <li>Siga a <b>missão no topo</b> e a seta do mapinha.</li>
+        <li>Chegue perto de quem tem <b>?</b> laranja e aperte <b>E</b> (ou o botão na tela).</li>
+        <li>Ouça as testemunhas: cada uma dá uma <b>pista</b> pro caderno.</li>
+        <li>Com as pistas, escolha o <b>direito</b> e entregue o caso ao <b>órgão certo</b>.</li>
+      </ol>
+      <p class="text-sm font-bold">Dicas</p>
+      <ul class="flex list-disc flex-col gap-1.5 pl-5 text-sm leading-snug">
+        <li>Você começa em frente ao <b>Convento do Carmo</b>: entre e fale com a Dra. Helena.</li>
+        <li>Nos <b>?</b> laranjas, converse com as testemunhas, junte <b>pistas no caderno</b> e só então aponte o direito.</li>
+        <li>Entre nos prédios: Paço, Barcas, Escola e Posto. Pegue a <b>barca para Niterói</b> no capítulo 4.</li>
+        <li>De noite os postes acendem e aparecem <b>casos novos</b>. Cuidado com o <b>Barão do Descaso</b>!</li>
+        <li>Ganhe <b>moedas</b> e <b>pontos de saber</b>: gaste na loja e nas habilidades pelo 📱.</li>
+        <li>Cuidado com os <b>carros</b> e o <b>VLT</b>: atravesse na faixa.</li>
+      </ul>
+      <p class="text-sm"><b>PC:</b> WASD anda, clique e mexa o mouse para olhar, Shift corre, Espaço pula, C abaixa, E interage, K skate, G gestos, L loja, J caderno, M mapa, N som, V câmera 1ª/3ª pessoa.</p>
+      <p class="text-sm"><b>Celular:</b> joystick anda, arraste a tela para girar, ⤒ pula, ⤓ abaixa, 🛹 skate, 😀 gestos, 📱 celular, ⚙️ ajustes, 👁️ câmera.</p>
+      <button type="button" id="tutorialDeNovo" class="rounded-2xl bg-tinta py-2.5 text-sm font-bold text-white">🎓 Ver o tutorial de novo</button>
+    </div>
+  </div>
+</div>
+<div id="renascer" role="status" aria-live="assertive" hidden></div>
+<div class="overlay" id="modal" hidden><div class="card" id="mcard"></div></div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

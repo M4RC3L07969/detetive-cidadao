@@ -1,0 +1,33 @@
+{
+  "name": "detetive-cidadao",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Detetive Cidadão: jogo 3D educativo no Centro do Rio, com o Marvin",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "start": "node --no-warnings servidor/index.mjs",
+    "multiplayer": "node --no-warnings servidor/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "cenario": "${BLENDER:-blender} -b --python blender/osm_cenario.py -- public/modelos/cenario.glb public/modelos/mapa.json",
+    "teste": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/three": "^0.170.0",
+    "@types/ws": "^8.18.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.0",
+    "ws": "^8.23.0"
+  }
+}
